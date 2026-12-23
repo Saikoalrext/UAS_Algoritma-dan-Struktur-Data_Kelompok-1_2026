@@ -1,4 +1,4 @@
-// Semua urusan peta (Leaflet + OpenStreetMap)
+// tampilan peta (Leaflet + OpenStreetMap)
 const map = L.map("map").setView([-6.9310, 107.7175], 18);
 
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -6,7 +6,7 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }).addTo(map);
 
-const markers = {};                       // id gedung -> marker
+const markers = {};                       
 const routeLayer = L.layerGroup().addTo(map);
 
 const toLatLng = (node) => [node.latitude, node.longitude];
