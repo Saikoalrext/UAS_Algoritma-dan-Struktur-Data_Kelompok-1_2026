@@ -39,19 +39,45 @@ function pickFromMap(id) {
     selectionChanged();
 }
 
-function showResult(route) {
-    const minutes = Math.max(1, Math.ceil(route.totalDistance / WALKING_SPEED));
-    document.getElementById("distance").textContent = `${Math.round(route.totalDistance)} m`;
-    document.getElementById("duration").textContent = `± ${minutes} menit`;
 
-    const items = route.path.filter((node) => node.building).map((node) => {
-        const li = document.createElement("li");
-        li.textContent = node.name;
-        return li;
-    });
+function showResult(route) {
+    // Membaca nama properti jarak dari backend
+    const distance = Number(
+        route.totalDistanceMeters ?? route.totalDistance
+    );
+
+    if (!Number.isFinite(distance)) {
+        throw new Error("Data jarak dari backend tidak valid.");
+    }
+
+    const minutes = Math.max(
+        1,
+        Math.ceil(distance / WALKING_SPEED)
+    );
+
+    document.getElementById("distance").textContent =
+        `${Math.round(distance)} m`;
+
+    document.getElementById("duration").textContent =
+        `± ${minutes} menit`;
+
+    // Hanya menampilkan titik yang mempunyai nama gedung
+    const items = route.path
+        .filter((node) =>
+            typeof node.name === "string" &&
+            node.name.trim() !== ""
+        )
+        .map((node) => {
+            const li = document.createElement("li");
+            li.textContent = node.name;
+            return li;
+        });
+
     document.getElementById("steps").replaceChildren(...items);
+
     result.hidden = false;
 }
+
 
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -88,17 +114,32 @@ document.getElementById("reset").addEventListener("click", () => {
 });
 
 // saat halaman dibuka: ambil daftar gedung dari backend
+
 async function start() {
     try {
-        const buildings = await getBuildings();
+        const allNodes = await getBuildings();
+
+        // Memisahkan gedung dari titik perantara jalan
+        const buildings = allNodes.filter((node) =>
+            typeof node.name === "string" &&
+            node.name.trim() !== ""
+        );
+
         [fromSelect, toSelect].forEach((select) => {
             select.add(new Option("Pilih gedung", ""));
+
             [...buildings]
                 .sort((a, b) => a.name.localeCompare(b.name))
-                .forEach((b) => select.add(new Option(b.name, b.id)));
+                .forEach((building) => {
+                    select.add(
+                        new Option(building.name, building.id)
+                    );
+                });
         });
+
         showBuildings(buildings, pickFromMap);
         selectionChanged();
+
     } catch (error) {
         setMessage(error.message, true);
     }

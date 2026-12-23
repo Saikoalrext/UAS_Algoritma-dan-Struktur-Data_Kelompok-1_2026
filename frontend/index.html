@@ -1,49 +1,184 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Campus Route Finder</title>
+    <meta name="theme-color" content="#0f6b4f">
+
+    <title>DjatiRoute | Navigasi Kampus UIN SGD</title>
+
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
+
+    <!-- SIDEBAR -->
     <aside class="panel">
-        <header>
-            <h1>Campus Route Finder</h1>
-            <p>Rute jalan kaki terpendek antar gedung kampus</p>
+
+        <!-- BRAND -->
+        <header class="brand-header">
+
+            <div class="brand">
+    <div class="brand-logo">D</div>
+
+    <div class="brand-text">
+        <span class="brand-caption">
+            UIN SUNAN GUNUNG DJATI BANDUNG
+        </span>
+
+        <h1>Djati<span>Route</span></h1>
+    </div>
+</div>
+
+            <p class="brand-description">
+    Temukan rute jalan kaki terbaik
+    menuju berbagai gedung di lingkungan
+    UIN Sunan Gunung Djati Bandung.
+</p>
+
+            <div class="campus-badge">
+                <span class="online-dot"></span>
+                Campus Walking Guide
+            </div>
+
         </header>
 
-        <form id="route-form">
-            <label for="from">Dari</label>
-            <select id="from"></select>
+        <!-- SEARCH SECTION -->
+        <section class="search-card">
 
-            <button type="button" id="swap" class="secondary">⇅ Tukar</button>
+            <div class="section-header">
+                <div>
+                    <span class="section-label">ROUTE PLANNER</span>
+                    <h2>Temukan rute</h2>
+                    <p>Mulai perjalananmu dari sini.</p>
+                </div>
 
-            <label for="to">Ke</label>
-            <select id="to"></select>
-
-            <button type="submit" id="search" disabled>Cari Rute</button>
-            <button type="button" id="reset" class="secondary">Reset</button>
-        </form>
-
-        <p id="message" role="status">Memuat daftar gedung...</p>
-
-        <section id="result" hidden>
-            <div class="stats">
-                <div><strong id="distance"></strong><span>Jarak</span></div>
-                <div><strong id="duration"></strong><span>Perkiraan jalan kaki</span></div>
+                <div class="section-icon">⌖</div>
             </div>
-            <h2>Gedung yang dilewati</h2>
-            <ol id="steps"></ol>
+
+            <form id="route-form">
+
+                <!-- START LOCATION -->
+                <div class="location-field">
+
+                    <label for="from">
+                        <span class="location-indicator start-point"></span>
+                        Lokasi awal
+                    </label>
+
+                    <div class="select-container">
+                        <select id="from"></select>
+                        <span class="select-arrow">⌄</span>
+                    </div>
+
+                </div>
+
+                <!-- SWAP BUTTON -->
+                <div class="swap-container">
+
+                    <div class="connecting-line"></div>
+
+                    <button
+                        type="button"
+                        id="swap"
+                        class="secondary swap-button"
+                    >
+                        <span>⇅</span> Tukar lokasi
+                    </button>
+
+                </div>
+
+                <!-- DESTINATION -->
+                <div class="location-field">
+
+                    <label for="to">
+                        <span class="location-indicator end-point"></span>
+                        Lokasi tujuan
+                    </label>
+
+                    <div class="select-container">
+                        <select id="to"></select>
+                        <span class="select-arrow">⌄</span>
+                    </div>
+
+                </div>
+
+                <!-- SEARCH -->
+                <button type="submit" id="search" class="search-button" disabled>
+                    <span>Cari Rute Terpendek</span>
+                    <span class="button-arrow">→</span>
+                </button>
+
+                <!-- RESET -->
+                <button type="button" id="reset" class="secondary reset-button">
+                    Reset Pilihan
+                </button>
+
+            </form>
+
         </section>
+
+        <!-- STATUS MESSAGE -->
+        <div class="message-card">
+            <span class="message-icon">i</span>
+            <p id="message" role="status">Memuat daftar gedung...</p>
+        </div>
+
+        <!-- ROUTE RESULT -->
+        <section id="result" class="result-card" hidden>
+
+            <div class="result-header">
+                <span class="section-label">ROUTE SUMMARY</span>
+                <h2>Informasi Perjalanan</h2>
+            </div>
+
+            <div class="stats">
+
+                <div class="stat-item">
+                    <div class="stat-icon distance-icon">↗</div>
+                    <span>Jarak perjalanan</span>
+                    <strong id="distance"></strong>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-icon duration-icon">◷</div>
+                    <span>Estimasi waktu</span>
+                    <strong id="duration"></strong>
+                </div>
+
+            </div>
+
+            <div class="steps-section">
+                <h2>Gedung yang dilewati</h2>
+                <ol id="steps"></ol>
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="panel-footer">
+    <div class="footer-logo">D</div>
+
+    <div class="footer-text">
+        <strong>DjatiRoute</strong>
+        <span>UIN Sunan Gunung Djati Bandung</span>
+    </div>
+
+    <span class="footer-version">CAMPUS MAP</span>
+</footer>
+
     </aside>
 
-    <main id="map"></main>
+    <!-- MAP -->
+    <main id="map" aria-label="Peta navigasi kampus"></main>
 
+    <!-- LIBRARIES AND JAVASCRIPT -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="js/api.js"></script>
     <script src="js/map.js"></script>
     <script src="js/route.js"></script>
+
 </body>
 </html>
