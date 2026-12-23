@@ -1,10 +1,5 @@
 package com.campusroute.algorithm;
 
-import com.campusroute.model.Edge;
-import com.campusroute.model.Graph;
-import com.campusroute.model.Node;
-import com.campusroute.model.Route;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -13,6 +8,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
+
+import com.campusroute.model.Edge;
+import com.campusroute.model.Graph;
+import com.campusroute.model.Node;
+import com.campusroute.model.Route;
 
 // Algoritma Dijkstra: mencari rute terpendek dari satu titik ke titik lain
 public class Dijkstra {
@@ -60,8 +60,8 @@ public class Dijkstra {
 
             // 3. periksa semua tetangga (relaksasi)
             for (Edge edge : graph.getNeighbors(current)) {
-                String neighbor = edge.getTo();
-                double newDistance = distances.get(current) + edge.getDistance();
+                String neighbor = edge.getDestinationId();
+                double newDistance = distances.get(current) + edge.getDistanceMeters();
 
                 if (newDistance < distances.getOrDefault(neighbor, Double.MAX_VALUE)) {
                     distances.put(neighbor, newDistance);
