@@ -1,130 +1,87 @@
 package com.campusroute.algorithm;
 
-import com.campusroute.model.*;
-import java.util.*;
+import com.campusroute.model.Edge;
+import com.campusroute.model.Graph;
+import com.campusroute.model.Node;
+import com.campusroute.model.Route;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.PriorityQueue;
+import java.util.Set;
+
+// Algoritma Dijkstra: mencari rute terpendek dari satu titik ke titik lain
 public class Dijkstra {
 
-    public Route findShortestPath(
-        Graph graph,
-        String startId,
-        String destinationId
-    ) {
+    // Isi antrian: id titik dan jarak sementara dari titik asal
+    private static class QueueItem {
+        String id;
+        double distance;
 
-        // Memastikan graph tersedia
-        if (graph == null) {
-            throw new IllegalArgumentException("Graph cannot be null");
-        }
-
-        // Memeriksa lokasi awal dan tujuan
-        if (graph.getNode(startId) == null ||
-            graph.getNode(destinationId) == null) {
-            throw new IllegalArgumentException("Node does not exist");
-        }
-
-        // Menyimpan jarak terpendek sementara
-        Map<String, Double> distances = new HashMap<>();
-
-        // Menyimpan lokasi sebelumnya
-        Map<String, String> previous = new HashMap<>();
-
-        // Priority Queue untuk memproses jarak terkecil
-        PriorityQueue<QueueEntry> queue =
-            new PriorityQueue<>(
-                Comparator.comparingDouble(entry -> entry.distance)
-            );
-
-        // Jarak awal adalah 0
-        distances.put(startId, 0.0);
-        queue.offer(new QueueEntry(startId, 0.0));
-
-        // Proses pencarian rute
-        while (!queue.isEmpty()) {
-
-            QueueEntry current = queue.poll();
-
-            String currentId = current.nodeId;
-
-            // Mengabaikan data jarak yang sudah tidak terbaru
-            if (current.distance >
-                distances.getOrDefault(currentId, Double.POSITIVE_INFINITY)) {
-                continue;
-            }
-
-            // Jika tujuan sudah ditemukan, hentikan pencarian
-            if (currentId.equals(destinationId)) {
-                break;
-            }
-
-            // Mengambil seluruh tetangga lokasi saat ini
-            for (Edge edge : graph.getNeighbors(currentId)) {
-
-                String neighborId = edge.getDestinationId();
-                double distance = edge.getDistanceMeters();
-
-                if (distance < 0 || !Double.isFinite(distance)) {
-                    throw new IllegalArgumentException(
-                        "Invalid edge distance"
-                    );
-                }
-
-                // Menghitung jarak baru
-                double newDistance = current.distance + distance;
-
-                // Membandingkan dengan jarak sebelumnya
-                if (newDistance <
-                    distances.getOrDefault(
-                        neighborId,
-                        Double.POSITIVE_INFINITY
-                    )) {
-
-                    distances.put(neighborId, newDistance);
-                    previous.put(neighborId, currentId);
-
-                    queue.offer(
-                        new QueueEntry(neighborId, newDistance)
-                    );
-                }
-            }
-        }
-
-        // Jika tujuan tidak dapat dijangkau
-        if (!distances.containsKey(destinationId)) {
-            return null;
-        }
-
-        // Menyusun kembali jalur yang ditemukan
-        List<Node> path = new ArrayList<>();
-
-        String currentId = destinationId;
-
-        while (currentId != null) {
-
-            path.add(graph.getNode(currentId));
-
-            if (currentId.equals(startId)) {
-                break;
-            }
-
-            currentId = previous.get(currentId);
-        }
-
-        // Membalik urutan agar dimulai dari titik awal
-        Collections.reverse(path);
-
-        // Mengembalikan hasil rute
-        return new Route(path, distances.get(destinationId));
-    }
-
-    // Menyimpan informasi lokasi dan jarak sementara
-    private static class QueueEntry {
-
-        final String nodeId;
-        final double distance;
-
-        QueueEntry(String nodeId, double distance) {
-            this.nodeId = nodeId;
+        QueueItem(String id, double distance) {
+            this.id = id;
             this.distance = distance;
         }
+    }
+
+    public static Route findShortestPath(Graph graph, String start, String end) {
+        if (graph.getNode(start) == null || graph.getNode(end) == null) {
+            throw new IllegalArgumentException("Titik asal atau tujuan tidak ditemukan");
+        }
+
+        Map<String, Double> distances = new HashMap<>();  // jarak terpendek sementara
+        Map<String, String> previous = new HashMap<>();   // datang dari titik mana
+        Set<String> visited = new HashSet<>();            // titik yang sudah final
+
+        // antrian selalu mengeluarkan jarak paling kecil lebih dulu
+        PriorityQueue<QueueItem> queue =
+                new PriorityQueue<>((a, b) -> Double.compare(a.distance, b.distance));
+
+        // 1. jarak ke titik asal = 0
+        distances.put(start, 0.0);
+        queue.add(new QueueItem(start, 0.0));
+
+        while (!queue.isEmpty()) {
+            // 2. ambil titik dengan jarak paling kecil
+            String current = queue.poll().id;
+
+            if (visited.contains(current)) {
+                continue;   // data lama, lewati
+            }
+            visited.add(current);
+
+            if (current.equals(end)) {
+                break;      // tujuan sudah ketemu
+            }
+
+            // 3. periksa semua tetangga (relaksasi)
+            for (Edge edge : graph.getNeighbors(current)) {
+                String neighbor = edge.getTo();
+                double newDistance = distances.get(current) + edge.getDistance();
+
+                if (newDistance < distances.getOrDefault(neighbor, Double.MAX_VALUE)) {
+                    distances.put(neighbor, newDistance);
+                    previous.put(neighbor, current);
+                    queue.add(new QueueItem(neighbor, newDistance));
+                }
+            }
+        }
+
+        if (!distances.containsKey(end)) {
+            return null;    // tidak ada jalan ke tujuan
+        }
+
+        // 4. susun rute: telusuri mundur dari tujuan ke asal, lalu dibalik
+        List<Node> path = new ArrayList<>();
+        for (String id = end; id != null; id = previous.get(id)) {
+            path.add(graph.getNode(id));
+        }
+        Collections.reverse(path);
+
+        return new Route(path, distances.get(end));
     }
 }

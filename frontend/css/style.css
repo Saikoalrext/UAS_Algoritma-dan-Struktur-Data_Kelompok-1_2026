@@ -1,0 +1,59 @@
+:root {
+    --primary: #0f6b4f;
+    --primary-dark: #0a4d39;
+    --text: #1d2b26;
+    --muted: #66756f;
+    --line: #dde5e2;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    display: flex;
+    height: 100vh;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: var(--text);
+}
+
+.panel {
+    width: 340px;
+    padding: 24px;
+    overflow-y: auto;
+    border-right: 1px solid var(--line);
+}
+
+h1 { font-size: 22px; color: var(--primary); }
+h2 { font-size: 14px; margin: 20px 0 8px; }
+header p, #message, .stats span { font-size: 13px; color: var(--muted); }
+
+form { display: flex; flex-direction: column; gap: 8px; margin: 20px 0 12px; }
+label { font-size: 13px; font-weight: 600; }
+
+select, button {
+    font: inherit;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #fff;
+}
+
+button { cursor: pointer; }
+button[type="submit"] { background: var(--primary); color: #fff; border: none; margin-top: 8px; }
+button[type="submit"]:hover { background: var(--primary-dark); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+
+#message.error { color: #b3261e; }
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stats div { padding: 12px; border-radius: 8px; background: #eef6f3; }
+.stats strong { display: block; font-size: 20px; color: var(--primary-dark); }
+
+#steps { padding-left: 20px; font-size: 14px; line-height: 1.9; }
+
+#map { flex: 1; }
+
+/* tampilan HP: peta di atas, panel di bawah */
+@media (max-width: 700px) {
+    body { flex-direction: column-reverse; }
+    .panel { width: 100%; height: 55%; border-right: none; border-top: 1px solid var(--line); }
+}

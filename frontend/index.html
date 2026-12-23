@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Campus Route Finder</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <aside class="panel">
+        <header>
+            <h1>Campus Route Finder</h1>
+            <p>Rute jalan kaki terpendek antar gedung kampus</p>
+        </header>
+
+        <form id="route-form">
+            <label for="from">Dari</label>
+            <select id="from"></select>
+
+            <button type="button" id="swap" class="secondary">⇅ Tukar</button>
+
+            <label for="to">Ke</label>
+            <select id="to"></select>
+
+            <button type="submit" id="search" disabled>Cari Rute</button>
+            <button type="button" id="reset" class="secondary">Reset</button>
+        </form>
+
+        <p id="message" role="status">Memuat daftar gedung...</p>
+
+        <section id="result" hidden>
+            <div class="stats">
+                <div><strong id="distance"></strong><span>Jarak</span></div>
+                <div><strong id="duration"></strong><span>Perkiraan jalan kaki</span></div>
+            </div>
+            <h2>Gedung yang dilewati</h2>
+            <ol id="steps"></ol>
+        </section>
+    </aside>
+
+    <main id="map"></main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/route.js"></script>
+</body>
+</html>
