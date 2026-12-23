@@ -61,4 +61,8 @@ public class Graph {
             Collections.emptyList()
         );
     }
+
+    public Collection<Node> getNodes(){
+        return Collections.unmodifiableCollection(nodes.values());
+    }
 }
