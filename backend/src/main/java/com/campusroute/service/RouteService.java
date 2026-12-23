@@ -13,7 +13,19 @@ import java.util.List;
 // Penghubung antara data, algoritma, dan controller
 @Service
 public class RouteService {
+    private double calculateDistance(Node a, Node b){
+        double earthRadius= 6371000;
 
+        double lat1= Math.toRadians(a.getLatitude());
+        double lat2= Math.toRadians(b.getLatitude());
+
+        double deltaLat= lat2- lat1;
+        double deltaLon= Math.toRadians(b.getLongitude()- a.getLongitude());
+
+        double h= Math.pow(Math.sin(deltaLat/ 2), 2)+ Math.cos(lat1) * Math.cos(lat2)* Math.pow(Math.sin(deltaLon / 2), 2);
+
+        return 2* earthRadius* Math.asin(Math.sqrt(h));
+    }
     // bentuk isi campus.json
     record NodeData(String id, String name, double latitude, double longitude) {}
     record EdgeData(String from, String to) {}
@@ -29,7 +41,10 @@ public class RouteService {
             graph.addNode(new Node(n.id(), n.name(), n.latitude(), n.longitude()));
         }
         for (EdgeData e : data.edges()) {
-            graph.addEdge(e.from(), e.to());
+            Node from = graph.getNode(e.from());
+            Node to= graph.getNode(e.to());
+
+            graph.addUndirectedEdge(e.from(), e.to(), calculateDistance(from, to));
         }
     }
 
@@ -46,7 +61,7 @@ public class RouteService {
 
     // hanya titik yang punya nama (gedung)
     public List<Node> getBuildings() {
-        return graph.getNodes().stream().filter(Node::isBuilding).toList();
+        return graph.getNodes().stream().toList();
     }
 
     public Route findRoute(String from, String to) {
